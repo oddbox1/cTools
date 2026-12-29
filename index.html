@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131a">
+  <meta name="description" content="A tempo-synced worship presentation and chord app.">
+  <title>Downbeat — Worship Sync</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main id="landing" class="landing">
+    <header class="brand"><span class="brand-mark">D</span><div><strong>DOWNBEAT</strong><small>Worship team sync</small></div></header>
+    <section class="welcome">
+      <p class="eyebrow">One team. One downbeat.</p>
+      <h1>Make every transition<br>feel together.</h1>
+      <p class="muted">Sync lyrics, chords, and slide changes across your team in real time.</p>
+    </section>
+    <form id="join-form" class="join-card">
+      <div class="form-row">
+        <label>Room code
+          <input id="room-code" type="text" maxlength="4" pattern="[A-Za-z]{4}" placeholder="WAVE" autocomplete="off" required>
+        </label>
+        <label>Your role
+          <select id="role-select">
+            <option value="operator">Operator / Host</option>
+            <option value="presenter">Presenter</option>
+            <option value="vocalist">Vocalist</option>
+            <option value="instrumentalist">Instrumentalist</option>
+          </select>
+        </label>
+      </div>
+      <button class="button primary wide" type="submit">Host or join room</button>
+      <button id="demo-button" class="button quiet wide" type="button">Try demo split-screen</button>
+      <p id="connection-hint" class="hint">Room connections use PeerJS. Devices need internet access to the signaling server; media/data stays peer-to-peer.</p>
+    </form>
+  </main>
+
+  <div id="workspace" class="workspace hidden">
+    <header class="topbar">
+      <a class="brand compact" href="#" id="home-button"><span class="brand-mark">D</span><div><strong>DOWNBEAT</strong><small id="room-label">Demo room</small></div></a>
+      <div class="topbar-right"><span id="connection-status" class="connection"><i></i> Offline</span><button id="leave-button" class="button small quiet">Leave room</button></div>
+    </header>
+    <div id="notice" class="notice hidden" role="status"></div>
+    <section id="operator-view" class="operator-view hidden">
+      <div class="operator-heading"><div><p class="eyebrow">Control room</p><h1>Operator</h1></div><div><button id="back-to-demo" class="button quiet hidden">← Back to split-screen</button> <button id="popout-button" class="button quiet">↗ Presenter window</button></div></div>
+      <div class="operator-layout">
+        <aside class="control-column">
+          <section class="panel">
+            <div class="panel-heading"><h2>Setlist</h2><button id="add-song-button" class="icon-button" aria-label="Add song">＋</button></div>
+            <label class="sr-only" for="song-select">Selected song</label><select id="song-select"></select>
+            <div class="song-summary"><strong id="song-title"></strong><span id="song-meta"></span></div>
+            <div class="control-row">
+              <label>BPM <input id="bpm-input" type="number" min="40" max="200" value="96"></label>
+              <label>Meter <select id="meter-select"><option value="4/4">4/4</option><option value="3/4">3/4</option><option value="6/8">6/8</option></select></label>
+            </div>
+            <div class="tempo-actions"><button id="tap-button" class="button quiet">Tap tempo</button><button id="tempo-toggle" class="button quiet">Start pulse</button></div>
+            <div id="beat-indicator" class="beat-indicator" aria-label="Beat pulse"><span></span><span></span><span></span><span></span></div>
+            <p id="beat-label" class="beat-label">Pulse stopped</p>
+          </section>
+          <section class="panel">
+            <div class="panel-heading"><h2>Stage cues</h2></div>
+            <div id="cue-buttons" class="cue-grid">
+              <button class="cue-button" data-cue="Build">Build</button>
+              <button class="cue-button" data-cue="Drop / Keys Only">Drop / Keys Only</button>
+              <button class="cue-button" data-cue="Repeat Chorus">Repeat Chorus</button>
+              <button class="cue-button" data-cue="Bridge">Bridge</button>
+              <button class="cue-button" data-cue="Acapella">Acapella</button>
+              <button class="cue-button" data-cue="Harmony In">Harmony In</button>
+            </div>
+          </section>
+        </aside>
+        <div class="main-column">
+          <section class="panel section-panel">
+            <div class="panel-heading"><div><h2>Sections</h2><p class="muted small-text">Select a section to queue it for the next downbeat.</p></div><button id="fire-now-button" class="button fire">Fire now</button></div>
+            <div id="queue-badge" class="queue-badge hidden"><span class="queue-dot"></span><span id="queue-text">Next up</span><span id="queue-countdown"></span><button id="cancel-queue" aria-label="Cancel queued transition">×</button></div>
+            <div id="section-grid" class="section-grid"></div>
+          </section>
+          <section class="panel editor-panel">
+            <div class="panel-heading"><div><h2>Song editor</h2><p class="muted small-text">Click a lyric position to place a chord.</p></div><button id="json-editor-toggle" class="button quiet small">Edit song JSON</button></div>
+            <div class="editor-tools">
+              <label>Section <select id="edit-section-select"></select></label>
+              <label>Key <select id="edit-key-select"></select></label>
+              <button id="add-section-button" class="button quiet small">＋ Section</button>
+            </div>
+            <div id="lyric-editor" class="lyric-editor"></div>
+            <div id="json-editor" class="json-editor hidden">
+              <p class="hint">Edit the selected song as structured JSON. Sections contain lines with plain <code>lyrics</code> and chord positions in <code>chords</code>.</p>
+              <textarea id="song-json" spellcheck="false" aria-label="Song JSON"></textarea>
+              <div><button id="save-json-button" class="button primary small">Save JSON</button><button id="cancel-json-button" class="button quiet small">Cancel</button></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+    <section id="role-view" class="role-view hidden">
+      <div class="role-view-top"><span id="role-name" class="role-pill"></span><span id="remote-cue" class="cue-banner hidden"></span><div id="instrument-controls" class="instrument-controls hidden">
+        <button id="transpose-down" class="button small quiet" aria-label="Transpose down">−</button><span id="transpose-label">Concert key</span><button id="transpose-up" class="button small quiet" aria-label="Transpose up">＋</button>
+        <label>Capo <select id="capo-select"><option value="0">0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label>
+        <label class="toggle-label"><input id="nashville-toggle" type="checkbox"> Nashville</label>
+        <div id="instrument-beat-indicator" class="beat-indicator role-beat" aria-label="Bar and beat pulse"><span></span><span></span><span></span><span></span></div>
+      </div></div>
+      <div id="role-song-info" class="role-song-info"></div>
+      <div id="role-content" class="role-content"></div>
+      <div id="next-preview" class="next-preview hidden"><span>UP NEXT</span><strong id="next-preview-text"></strong><small id="next-preview-time"></small></div>
+    </section>
+    <section id="demo-view" class="demo-view hidden">
+      <div class="demo-heading"><div><p class="eyebrow">Local preview</p><h1>Demo split-screen</h1></div><p class="muted">All four views update together. Open a room from another device to test live sync.</p></div>
+      <div class="demo-grid">
+        <section class="demo-panel demo-operator"><div class="demo-panel-heading"><span>OPERATOR</span><button id="demo-full-operator" class="button quiet small">Open full view</button></div><div id="demo-operator-content"></div></section>
+        <section class="demo-panel"><div class="demo-panel-heading"><span>PRESENTER</span></div><div id="demo-presenter-content" class="demo-screen"></div></section>
+        <section class="demo-panel demo-vocal"><div class="demo-panel-heading"><span>VOCALIST</span></div><div id="demo-vocal-content" class="demo-screen"></div></section>
+        <section class="demo-panel demo-instrument"><div class="demo-panel-heading"><span>INSTRUMENTALIST</span></div><div id="demo-beat-indicator" class="beat-indicator demo-beat" aria-label="Bar and beat pulse"><span></span><span></span><span></span><span></span></div><div id="demo-instrument-content" class="demo-screen"></div></section>
+      </div>
+    </section>
+  </div>
+  <div id="chord-picker" class="chord-picker hidden" role="dialog" aria-label="Choose chord"></div>
+</body>
+</html>
