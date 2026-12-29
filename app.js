@@ -34,7 +34,7 @@ function loadSongs() {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
     if (Array.isArray(stored) && stored.every(isSong)) return stored;
   } catch (error) {
-    console.warn("Could not load saved Downbeat songs:", error);
+    console.warn("Could not load saved songs:", error);
   }
   return SAMPLE_SONGS.map(cloneSong);
 }
@@ -100,7 +100,7 @@ function startWorkspace(selectedRole, code, isDemo = false) {
   document.body.classList.toggle("presenter-window", selectedRole === "presenter");
   landing.classList.add("hidden");
   workspace.classList.remove("hidden");
-  $("#room-label").textContent = isDemo ? "Demo · local only" : `Room ${roomCode}`;
+  $("#room-label").textContent = isDemo ? "Local session" : `Room ${roomCode}`;
   $("#operator-view").classList.toggle("hidden", role !== "operator" || demoMode);
   $("#role-view").classList.toggle("hidden", role === "operator" || demoMode);
   $("#demo-view").classList.toggle("hidden", !demoMode);
@@ -281,8 +281,7 @@ function updateQueueBadge() {
   badge.classList.remove("hidden");
   const section = activeSong.sections[queuedTransition.targetSlideIndex];
   $("#queue-text").textContent = `Next up: ${section?.name || "Section"}`;
-  const remain = Math.max(0, queuedTransition.executeAtTimestamp - (Date.now() + tempo.clockOffset));
-  $("#queue-countdown").textContent = `${(remain / 1000).toFixed(1)}s`;
+  $("#queue-countdown").textContent = tempo.formatCountdown(queuedTransition.executeAtTimestamp);
 }
 
 function updateNextPreview() {
@@ -303,8 +302,9 @@ function updateNextPreview() {
   const firstChord = role === "instrumentalist" ? section.lines[0]?.chords?.[0]?.chord : "";
   const displayedChord = firstChord ? ` · ${transposeChord(firstChord, transpose, capo)}` : "";
   $("#next-preview-text").textContent = `${section.name}${displayedChord}`;
-  const remain = queuedTransition ? Math.max(0, queuedTransition.executeAtTimestamp - (Date.now() + tempo.clockOffset)) : 0;
-  $("#next-preview-time").textContent = queuedTransition ? `Downbeat in ${(remain / 1000).toFixed(1)}s` : "";
+  $("#next-preview-time").textContent = queuedTransition
+    ? `Downbeat ${tempo.formatCountdown(queuedTransition.executeAtTimestamp)}`
+    : "";
 }
 
 function renderRoleContent(target, selectedRole) {

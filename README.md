@@ -1,6 +1,6 @@
-# Downbeat
+# Usage
 
-Downbeat is a zero-build-step worship presentation for GitHub Pages. It uses vanilla JavaScript modules, structured JSON song data, Web Audio beat scheduling, and PeerJS data channels for room sync.
+A private-use, zero-build-step worship presentation for GitHub Pages. It uses vanilla JavaScript modules, structured JSON song data, Web Audio beat scheduling, and PeerJS data channels for room sync.
 
 ## Run locally
 
@@ -22,7 +22,7 @@ Then open <http://localhost:8000>. Click **Try demo split-screen** to exercise a
 
 - The Operator hosts a room using the peer ID `downbeat-<room-code>`; choose a different four-character code if that ID is already in use.
 - WebRTC media/data travels peer-to-peer, but PeerJS's public signaling service is used to establish the connection. Devices therefore need access to that signaling service as well as each other over the network. The public signaling service is not a private or guaranteed-availability service.
-- The Web Audio pulse and tempo-quantized transitions use the browser clock and an NTP-style offset estimate sent over the PeerJS data channel. Browser scheduling, background-tab throttling, device audio latency, and network jitter prevent a hard real-time guarantee. Keep the app in the foreground for best results; use **Fire now** for an immediate transition.
+- The Web Audio pulse and tempo-quantized transitions use the browser clock and an NTP-style offset estimate sent over the PeerJS data channel. Queued-transition countdowns are displayed in bars and beats. Browser scheduling, background-tab throttling, device audio latency, and network jitter prevent a hard real-time guarantee. Keep the app in the foreground for best results; use **Fire now** for an immediate transition.
 - For a private deployment, configure a trusted PeerJS-compatible signaling server in `sync.js` rather than relying on the public default.
 
 ## Song data and editing

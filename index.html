@@ -3,22 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10131a">
-  <meta name="description" content="A tempo-synced worship presentation and chord app.">
-  <title>Downbeat — Worship Sync</title>
+  <meta name="theme-color" content="#242424">
+  <meta name="description" content="A private, tempo-synced worship presentation workspace.">
+  <title></title>
   <link rel="stylesheet" href="styles.css">
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script type="module" src="app.js"></script>
 </head>
 <body>
   <main id="landing" class="landing">
-    <header class="brand"><span class="brand-mark">D</span><div><strong>DOWNBEAT</strong><small>Worship team sync</small></div></header>
-    <section class="welcome">
-      <p class="eyebrow">One team. One downbeat.</p>
-      <h1>Make every transition<br>feel together.</h1>
-      <p class="muted">Sync lyrics, chords, and slide changes across your team in real time.</p>
-    </section>
     <form id="join-form" class="join-card">
+      <div class="setup-heading">
+        <p class="eyebrow">Private workspace</p>
+        <h1>Open a session</h1>
+      </div>
       <div class="form-row">
         <label>Room code
           <input id="room-code" type="text" maxlength="4" pattern="[A-Za-z]{4}" placeholder="WAVE" autocomplete="off" required>
@@ -40,7 +38,7 @@
 
   <div id="workspace" class="workspace hidden">
     <header class="topbar">
-      <a class="brand compact" href="#" id="home-button"><span class="brand-mark">D</span><div><strong>DOWNBEAT</strong><small id="room-label">Demo room</small></div></a>
+      <a class="session-link" href="#" id="home-button"><span id="room-label">Session</span></a>
       <div class="topbar-right"><span id="connection-status" class="connection"><i></i> Offline</span><button id="leave-button" class="button small quiet">Leave room</button></div>
     </header>
     <div id="notice" class="notice hidden" role="status"></div>

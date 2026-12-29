@@ -139,6 +139,16 @@ export class TempoEngine extends EventTarget {
     return this.anchorTimestamp + barsElapsed * barLengthMs;
   }
 
+  formatCountdown(timestamp, now = Date.now() + this.clockOffset) {
+    const beatsRemaining = Math.max(0, Math.ceil((timestamp - now) / (60000 / this.bpm)));
+    const bars = Math.floor(beatsRemaining / this.beatsPerBar);
+    const beats = beatsRemaining % this.beatsPerBar;
+    const units = [];
+    if (bars) units.push(`${bars} ${bars === 1 ? "bar" : "bars"}`);
+    if (beats) units.push(`${beats} ${beats === 1 ? "beat" : "beats"}`);
+    return units.length ? `in ${units.join(" ")}` : "now";
+  }
+
   schedule(timestamp, callback) {
     const id = this.nextId++;
     const run = () => {
